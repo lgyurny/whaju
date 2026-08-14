@@ -5,8 +5,9 @@ Un bot de WhatsApp completamente funcional, modular, escalable y moderno constru
 ## 🚀 Características
 
 - **Modularidad:** Estructura limpia y desacoplada de comandos, configuración y lógica de conexión.
+- **Doble Método de Conexión (Menú Interactivo):** Permite elegir en la terminal al iniciar si deseas conectar mediante un **Código QR** o mediante un **Código de Vinculación (Pairing Code)** de 8 dígitos sin usar cámara.
 - **Auto-reconexión:** Sistema inteligente de reconexión automática si el socket se cierra de manera inesperada.
-- **Guardado de Sesión:** Guarda el estado de autenticación en una carpeta local (`auth_info_baileys`) para evitar escanear el QR en cada inicio.
+- **Guardado de Sesión:** Guarda el estado de autenticación en una carpeta local (`auth_info_baileys`) para evitar escanear el QR o reintroducir el código en cada inicio.
 - **Comandos Dinámicos:** Sistema fácil de extender para añadir comandos nuevos en segundos.
 - **Soporte para Alias:** Los comandos pueden ejecutarse tanto por su nombre completo como por sus alias configurados.
 - **Mensajería Inteligente:** Filtra mensajes propios y responde citando el mensaje original para mayor claridad.
@@ -20,7 +21,7 @@ Un bot de WhatsApp completamente funcional, modular, escalable y moderno constru
 ├── src/
 │   ├── index.js              # Punto de entrada principal
 │   ├── config.js             # Configuración del bot (prefijos, nombres, etc.)
-│   ├── connection.js         # Lógica de conexión, reconexión y QR
+│   ├── connection.js         # Lógica de conexión, menú de vinculación (QR/Pairing Code)
 │   ├── messageHandler.js     # Procesamiento y enrutamiento de mensajes
 │   └── commands/             # Directorio de comandos modulares
 │       ├── ping.js           # Comando !ping (latencia)
@@ -38,7 +39,7 @@ Un bot de WhatsApp completamente funcional, modular, escalable y moderno constru
 ## 📦 Requisitos Previos
 
 - **Node.js** >= 20.0.0
-- Un teléfono con la aplicación de WhatsApp instalada y conexión a internet para escanear el código QR.
+- Un teléfono con la aplicación de WhatsApp instalada y conexión a internet.
 
 ---
 
@@ -52,7 +53,7 @@ Un bot de WhatsApp completamente funcional, modular, escalable y moderno constru
 
 ---
 
-## 🚦 Uso
+## 🚦 Uso y Vinculación
 
 ### 1. Iniciar el bot
 
@@ -62,13 +63,50 @@ Para arrancar el bot, ejecuta el siguiente comando:
 npm start
 ```
 
-### 2. Conectar tu cuenta de WhatsApp
+### 2. Elegir el método de conexión
 
-1. Al iniciar el bot, se imprimirá un **código QR** en tu terminal.
-2. Abre la aplicación de WhatsApp en tu teléfono.
-3. Ve a **Ajustes** (o Configuración) > **Dispositivos vinculados** > **Vincular un dispositivo**.
-4. Escanea el código QR impreso en la terminal.
-5. ¡Listo! El bot mostrará un mensaje confirmando la conexión y estará listo para recibir comandos.
+Si el bot no tiene credenciales guardadas, la terminal mostrará de manera interactiva el siguiente menú:
+
+```text
+==============================================
+   MÉTODO DE CONEXIÓN A WHATSAPP
+==============================================
+1. Escanear Código QR (Recomendado)
+2. Conectar mediante Código de Vinculación (Pairing Code)
+==============================================
+Seleccione una opción (1 o 2):
+```
+
+---
+
+#### **Opción 1: Vincular mediante Código QR**
+1. Selecciona la opción `1`.
+2. Se imprimirá un **código QR** en tu terminal.
+3. Abre la aplicación de WhatsApp en tu teléfono.
+4. Ve a **Ajustes / Configuración** > **Dispositivos vinculados** > **Vincular un dispositivo**.
+5. Escanea el código QR impreso en la terminal.
+6. ¡Listo! El bot se conectará.
+
+---
+
+#### **Opción 2: Vincular mediante Código de Vinculación (Pairing Code)**
+*Ideal para servidores VPS, entornos headless sin interfaz o teléfonos con cámara rota.*
+
+1. Selecciona la opción `2`.
+2. La terminal te solicitará ingresar tu número de teléfono:
+   ```text
+   Por favor ingrese su número de teléfono de WhatsApp
+   (Incluya código de país, solo números, sin espacios ni símbolos, ej: 34600000000 o 5215500000000):
+   ```
+3. Introduce el número. En consola se generará y mostrará un código alfanumérico de 8 caracteres separado por un guión:
+   ```text
+   🔑 TU CÓDIGO DE VINCULACIÓN ES: ABCD-EFGH
+   ```
+4. Abre WhatsApp en tu teléfono.
+5. Ve a **Dispositivos vinculados** > **Vincular un dispositivo**.
+6. En lugar de escanear la cámara, toca en la parte inferior donde dice: **"Vincular con el número de teléfono en su lugar"** (o "Link with phone number instead").
+7. Introduce el código de 8 caracteres que se mostró en tu terminal.
+8. ¡Listo! El bot se vinculará de manera segura.
 
 ---
 

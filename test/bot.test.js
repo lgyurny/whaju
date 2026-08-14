@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
+import readline from 'readline';
 import { extractText, handleMessage, commands } from '../src/messageHandler.js';
+import { askQuestion } from '../src/connection.js';
 import { config } from '../src/config.js';
 
 test('extractText should extract message content properly', () => {
@@ -112,4 +114,31 @@ test('handleMessage should support command aliases', async () => {
   commands.find(c => c.name === 'ping').execute = originalExecute;
 
   assert.strictEqual(executed, true, 'Command alias should be resolved and executed');
+});
+
+test('askQuestion should prompt using readline and return trimmed answer', async () => {
+  const originalCreateInterface = readline.createInterface;
+  let closed = false;
+  let questionAsked = '';
+
+  readline.createInterface = () => {
+    return {
+      question: (query, callback) => {
+        questionAsked = query;
+        callback('  test-response  ');
+      },
+      close: () => {
+        closed = true;
+      }
+    };
+  };
+
+  const response = await askQuestion('some question?');
+
+  // Restore original
+  readline.createInterface = originalCreateInterface;
+
+  assert.strictEqual(response, 'test-response');
+  assert.strictEqual(questionAsked, 'some question?');
+  assert.strictEqual(closed, true);
 });
