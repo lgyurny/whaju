@@ -1,9 +1,14 @@
-import { test } from 'node:test';
+import { test, before } from 'node:test';
 import assert from 'node:assert';
 import readline from 'readline';
-import { extractText, handleMessage, commands } from '../src/messageHandler.js';
+import { extractText, handleMessage, commands, loadCommands } from '../src/messageHandler.js';
 import { askQuestion } from '../src/connection.js';
 import { config } from '../src/config.js';
+
+// Cargar los comandos dinámicamente antes de comenzar las pruebas
+before(async () => {
+  await loadCommands();
+});
 
 test('extractText should extract message content properly', () => {
   const msg1 = {
@@ -54,16 +59,19 @@ test('handleMessage should ignore self messages', async () => {
     message: { conversation: `${config.prefix}ping` }
   };
 
+  const pingCmd = commands.find(c => c.name === 'ping');
+  assert.ok(pingCmd, 'Ping command should be dynamically loaded');
+
   // Temporarily replace ping command execute to check if it gets run
-  const originalExecute = commands.find(c => c.name === 'ping').execute;
-  commands.find(c => c.name === 'ping').execute = async () => {
+  const originalExecute = pingCmd.execute;
+  pingCmd.execute = async () => {
     executed = true;
   };
 
   await handleMessage(mockSock, mockMsg);
 
   // Restore original
-  commands.find(c => c.name === 'ping').execute = originalExecute;
+  pingCmd.execute = originalExecute;
 
   assert.strictEqual(executed, false, 'Should not execute commands for self messages');
 });
@@ -80,15 +88,18 @@ test('handleMessage should route command and execute it', async () => {
     message: { conversation: `${config.prefix}ping arg1 arg2` }
   };
 
-  const originalExecute = commands.find(c => c.name === 'ping').execute;
-  commands.find(c => c.name === 'ping').execute = async (sock, msg, args) => {
+  const pingCmd = commands.find(c => c.name === 'ping');
+  assert.ok(pingCmd, 'Ping command should be dynamically loaded');
+
+  const originalExecute = pingCmd.execute;
+  pingCmd.execute = async (sock, msg, args) => {
     executedArgs = args;
   };
 
   await handleMessage(mockSock, mockMsg);
 
   // Restore original
-  commands.find(c => c.name === 'ping').execute = originalExecute;
+  pingCmd.execute = originalExecute;
 
   assert.deepStrictEqual(executedArgs, ['arg1', 'arg2'], 'Command should execute with proper arguments');
 });
@@ -103,15 +114,18 @@ test('handleMessage should support command aliases', async () => {
     message: { conversation: `${config.prefix}p` } // alias for ping
   };
 
-  const originalExecute = commands.find(c => c.name === 'ping').execute;
-  commands.find(c => c.name === 'ping').execute = async () => {
+  const pingCmd = commands.find(c => c.name === 'ping');
+  assert.ok(pingCmd, 'Ping command should be dynamically loaded');
+
+  const originalExecute = pingCmd.execute;
+  pingCmd.execute = async () => {
     executed = true;
   };
 
   await handleMessage(mockSock, mockMsg);
 
   // Restore original
-  commands.find(c => c.name === 'ping').execute = originalExecute;
+  pingCmd.execute = originalExecute;
 
   assert.strictEqual(executed, true, 'Command alias should be resolved and executed');
 });

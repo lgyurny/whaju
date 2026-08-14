@@ -5,10 +5,10 @@ Un bot de WhatsApp completamente funcional, modular, escalable y moderno constru
 ## 🚀 Características
 
 - **Modularidad:** Estructura limpia y desacoplada de comandos, configuración y lógica de conexión.
+- **Detección Automática de Comandos (Carga Dinámica):** ¡Ya no tienes que registrar tus comandos manualmente! El sistema lee el directorio `src/commands` al iniciar y carga de forma dinámica cualquier comando que coloques allí automáticamente.
 - **Doble Método de Conexión (Menú Interactivo):** Permite elegir en la terminal al iniciar si deseas conectar mediante un **Código QR** o mediante un **Código de Vinculación (Pairing Code)** de 8 dígitos sin usar cámara.
 - **Auto-reconexión:** Sistema inteligente de reconexión automática si el socket se cierra de manera inesperada.
 - **Guardado de Sesión:** Guarda el estado de autenticación en una carpeta local (`auth_info_baileys`) para evitar escanear el QR o reintroducir el código en cada inicio.
-- **Comandos Dinámicos:** Sistema fácil de extender para añadir comandos nuevos en segundos.
 - **Soporte para Alias:** Los comandos pueden ejecutarse tanto por su nombre completo como por sus alias configurados.
 - **Mensajería Inteligente:** Filtra mensajes propios y responde citando el mensaje original para mayor claridad.
 - **Pruebas Automatizadas:** Suite de pruebas unitarias implementadas usando el test runner nativo de Node.js (`node:test`).
@@ -22,7 +22,7 @@ Un bot de WhatsApp completamente funcional, modular, escalable y moderno constru
 │   ├── index.js              # Punto de entrada principal
 │   ├── config.js             # Configuración del bot (prefijos, nombres, etc.)
 │   ├── connection.js         # Lógica de conexión, menú de vinculación (QR/Pairing Code)
-│   ├── messageHandler.js     # Procesamiento y enrutamiento de mensajes
+│   ├── messageHandler.js     # Procesamiento y enrutamiento dinámico de mensajes
 │   └── commands/             # Directorio de comandos modulares
 │       ├── ping.js           # Comando !ping (latencia)
 │       ├── help.js           # Comando !help (menú interactivo)
@@ -133,7 +133,7 @@ npm test
 
 ## 🔧 Agregar Nuevos Comandos
 
-Agregar comandos es extremadamente sencillo gracias al diseño modular:
+¡Gracias al nuevo sistema de carga automática, agregar comandos es increíblemente sencillo!
 
 1. Crea un nuevo archivo `.js` dentro del directorio `src/commands/` (por ejemplo, `hello.js`).
 2. Exporta el objeto de comando siguiendo esta estructura:
@@ -147,10 +147,4 @@ Agregar comandos es extremadamente sencillo gracias al diseño modular:
      }
    };
    ```
-3. Impórtalo y agrégalo al array de `commands` dentro de `src/messageHandler.js`:
-   ```javascript
-   import { hello } from './commands/hello.js';
-   // ...
-   export const commands = [ping, help, joke, info, hello];
-   ```
-4. ¡Eso es todo! El nuevo comando se cargará y listará automáticamente en el menú de `!help`.
+3. **¡Eso es todo!** No necesitas tocar ningún otro archivo. Al arrancar el bot, el archivo se detectará, se importará automáticamente y se incluirá en el menú de `!help` de inmediato.

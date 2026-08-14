@@ -1,11 +1,42 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { config } from './config.js';
-import { ping } from './commands/ping.js';
-import { help } from './commands/help.js';
-import { joke } from './commands/joke.js';
-import { info } from './commands/info.js';
 
 // Registro de comandos en memoria
-export const commands = [ping, help, joke, info];
+export const commands = [];
+
+// Función para cargar los comandos dinámicamente del directorio commands
+export async function loadCommands() {
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+  const commandsDir = path.join(__dirname, 'commands');
+
+  // Limpiar comandos si ya existen para evitar duplicados en recargas
+  commands.length = 0;
+
+  try {
+    const files = fs.readdirSync(commandsDir).filter(file => file.endsWith('.js'));
+
+    for (const file of files) {
+      const filePath = pathToFileURL(path.join(commandsDir, file)).href;
+      const module = await import(filePath);
+
+      // Buscar objetos de comandos válidos exportados en el módulo
+      for (const key of Object.keys(module)) {
+        const cmd = module[key];
+        if (cmd && cmd.name && typeof cmd.execute === 'function') {
+          commands.push(cmd);
+        }
+      }
+    }
+
+    console.log(`[Commands] Cargados con éxito ${commands.length} comandos del directorio.`);
+  } catch (err) {
+    console.error('Error al cargar los comandos dinámicamente:', err);
+    throw err;
+  }
+}
 
 // Función para extraer texto de un mensaje de Baileys de forma segura
 export function extractText(msg) {
